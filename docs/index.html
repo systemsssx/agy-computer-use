@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AGY Computer Use — 基于 OpenSky 视频流重构的低 Token 高精度 Windows 桌面操控插件</title>
-  <meta name="description" content="改自开源项目 OpenSky，以本地内存环形录制动态缓存与按需取帧替换持续视频流输入，配合 Windows 细节精修，实现非实时但能一口气快速跑通任务的低 Token 高精度 Computer Use。" />
-  <meta property="og:title" content="AGY Computer Use — 基于 OpenSky 视频流重构的低 Token 高精度 Windows 桌面操控" />
-  <meta property="og:description" content="替换 OpenSky 持续视频流输入逻辑，用动态缓存按需取帧与 Windows 细节精修，低 Token 配额一口气稳准跑通多步桌面任务。" />
+  <title>AGY Computer Use — 基于 OpenSky 改造的 Windows 低 Token 桌面操控插件</title>
+  <meta name="description" content="基于开源项目 OpenSky 改造视频流输入逻辑，通过本地内存环形缓存按需取帧与 Windows 细节精修，在较低 Token 消耗下稳定跑通多步桌面任务。" />
+  <meta property="og:title" content="AGY Computer Use — 基于 OpenSky 改造的 Windows 桌面操控插件" />
+  <meta property="og:description" content="替换 OpenSky 持续视频流输入，结合本地动态缓存取帧与 Windows 细节精修，专注非实时但稳准跑通多步桌面任务。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://systemsssx.github.io/agy-computer-use/" />
   <meta property="og:image" content="https://systemsssx.github.io/agy-computer-use/social-preview.png" />
@@ -76,7 +76,7 @@
       --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
       --font-caps: "Cinzel", "Cormorant Garamond", Georgia, serif;
       --font-mono: "AGYCode", "Cascadia Mono", Consolas, monospace;
-      --max-w: 1080px;
+      --max-w: 1060px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -89,7 +89,7 @@
       color: var(--ink-body);
       font-family: var(--font-serif);
       font-size: 15px;
-      line-height: 1.78;
+      line-height: 1.82;
       -webkit-font-smoothing: antialiased;
       font-variant-numeric: lining-nums tabular-nums;
       font-feature-settings: "lnum" 1, "tnum" 1;
@@ -114,7 +114,7 @@
       font-variant-numeric: lining-nums tabular-nums;
     }
 
-    /* Sticky Darkroom Header */
+    /* Sticky Header */
     header {
       position: sticky;
       top: 0;
@@ -132,13 +132,7 @@
       justify-content: space-between;
       gap: 16px;
     }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
     .brand-mark { width: 20px; height: 20px; display: block; flex-shrink: 0; }
     .brand-name {
       font-family: var(--font-caps);
@@ -154,16 +148,11 @@
       padding-left: 8px;
       border-left: 1px solid var(--rule-outer);
     }
-    .hdr-nav {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
+    .hdr-nav { display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--ink-muted); }
     .hdr-nav a { color: var(--ink-muted); transition: color 0.15s ease; white-space: nowrap; }
     .hdr-nav a:hover { color: var(--ink-main); }
     .hdr-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -185,18 +174,18 @@
     .btn-ghost:hover { background: var(--bg-panel); color: var(--ink-main); }
     .btn-sm { padding: 6px 13px; font-size: 12.5px; }
 
-    /* Main Container */
+    /* Main Layout */
     main {
       max-width: var(--max-w);
       margin: 0 auto;
-      padding: 0 28px calc(72px + env(safe-area-inset-bottom, 0px));
+      padding: 0 28px calc(68px + env(safe-area-inset-bottom, 0px));
     }
     section {
-      padding: 64px 0;
+      padding: 60px 0;
       border-bottom: 1px solid var(--rule-inner);
     }
     section[id] { scroll-margin-top: 72px; }
-    section:last-of-type { border-bottom: none; padding-bottom: 32px; }
+    section:last-of-type { border-bottom: none; padding-bottom: 28px; }
 
     .sec-kicker {
       display: inline-flex;
@@ -209,16 +198,11 @@
       text-transform: uppercase;
       margin-bottom: 10px;
     }
-    .sec-kicker::before {
-      content: "";
-      width: 14px;
-      height: 1px;
-      background: var(--accent-aux);
-    }
+    .sec-kicker::before { content: ""; width: 14px; height: 1px; background: var(--accent-aux); }
     h2 {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-family: var(--font-serif);
-      font-size: clamp(22px, 3vw, 27px);
+      font-size: clamp(22px, 3vw, 26px);
       font-weight: 600;
       color: var(--ink-main);
       letter-spacing: 0.02em;
@@ -226,13 +210,13 @@
     }
     .sec-lead {
       margin: 0 0 28px;
-      max-width: 780px;
+      max-width: 720px;
       font-size: 14.5px;
       line-height: 1.82;
       color: var(--ink-muted);
     }
 
-    /* Optical right-angle viewfinder frame (U11 motif) */
+    /* Optical Viewfinder Frame */
     .optical-frame {
       position: relative;
       background: var(--bg-slot);
@@ -240,35 +224,21 @@
       padding: 12px;
       border-radius: 4px;
     }
-    .optical-frame::before,
-    .optical-frame::after {
+    .optical-frame::before, .optical-frame::after {
       content: "";
       position: absolute;
       width: 12px;
       height: 12px;
       pointer-events: none;
     }
-    .optical-frame::before {
-      top: -1px;
-      left: -1px;
-      border-top: 1.5px solid var(--accent-bright);
-      border-left: 1.5px solid var(--accent-bright);
-    }
-    .optical-frame::after {
-      bottom: -1px;
-      right: -1px;
-      border-bottom: 1.5px solid var(--accent-bright);
-      border-right: 1.5px solid var(--accent-bright);
-    }
+    .optical-frame::before { top: -1px; left: -1px; border-top: 1.5px solid var(--accent-bright); border-left: 1.5px solid var(--accent-bright); }
+    .optical-frame::after { bottom: -1px; right: -1px; border-bottom: 1.5px solid var(--accent-bright); border-right: 1.5px solid var(--accent-bright); }
 
-    /* S01 Hero & Lineage Positioning [Loose] */
-    .hero {
-      padding: 56px 0 64px;
-      border-bottom: 1px solid var(--rule-inner);
-    }
+    /* S01 Hero [Loose] */
+    .hero { padding: 56px 0 64px; border-bottom: 1px solid var(--rule-inner); }
     .hero-top {
       display: grid;
-      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
       gap: 44px;
       align-items: center;
     }
@@ -282,7 +252,7 @@
       margin-bottom: 14px;
     }
     h1 {
-      margin: 0 0 16px;
+      margin: 0 0 18px;
       font-family: var(--font-display);
       font-size: clamp(32px, 5vw, 52px);
       font-weight: 500;
@@ -291,27 +261,22 @@
       letter-spacing: 0.01em;
     }
     .hero-lead {
-      margin: 0 0 16px;
-      font-size: 15.5px;
-      line-height: 1.82;
+      margin: 0 0 14px;
+      font-size: 15px;
+      line-height: 1.84;
       color: var(--ink-body);
     }
-    .hero-lead strong { color: var(--ink-main); font-weight: 600; }
+    .hero-lead a { color: var(--ink-main); border-bottom: 1px solid var(--rule-outer); }
     .position-note {
       margin: 0 0 24px;
       padding: 10px 14px;
       background: var(--bg-slot);
       border-left: 2px solid var(--accent-bright);
-      font-size: 13.8px;
-      line-height: 1.72;
+      font-size: 14px;
+      line-height: 1.75;
       color: var(--ink-main);
     }
-    .hero-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
     .hero-meta {
       display: flex;
       flex-wrap: wrap;
@@ -323,13 +288,7 @@
       border-top: 1px solid var(--rule-inner);
     }
     .hero-stage { min-width: 0; }
-    .hero-stage img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 2px;
-      cursor: zoom-in;
-    }
+    .hero-stage img { display: block; width: 100%; height: auto; border-radius: 2px; cursor: zoom-in; }
     .frame-cap {
       display: flex;
       flex-wrap: wrap;
@@ -343,37 +302,9 @@
     }
     .frame-cap span { white-space: nowrap; }
 
-    .intro-prose {
-      margin-top: 42px;
-      padding-top: 30px;
-      border-top: 1px solid var(--rule-inner);
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px 48px;
-    }
-    .intro-prose p {
-      margin: 0;
-      color: var(--ink-body);
-      font-size: 14.4px;
-      line-height: 1.84;
-    }
-    .intro-prose a {
-      color: var(--ink-main);
-      border-bottom: 1px solid var(--rule-outer);
-    }
-
-    /* S02 Part I: Rolling Frame Capture & Dynamic Cache [Dense] */
-    .flow-rail-wrap {
-      margin: 8px 0 28px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .flow-rail-svg {
-      display: block;
-      width: 100%;
-      min-width: 640px;
-      height: 70px;
-    }
+    /* Editorial Index Rows (Calm, spacious, zero cramped 4-col boxes) */
+    .flow-rail-wrap { margin: 4px 0 26px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .flow-rail-svg { display: block; width: 100%; min-width: 640px; height: 68px; }
     .mobile-scroll-hint {
       display: none;
       font-family: var(--font-mono);
@@ -381,54 +312,50 @@
       color: var(--ink-muted);
       margin-bottom: 8px;
     }
-    .cache-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
+
+    .editorial-list {
       border-top: 1px solid var(--rule-outer);
+    }
+    .ed-row {
+      display: grid;
+      grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+      gap: 14px 36px;
+      padding: 22px 0;
       border-bottom: 1px solid var(--rule-inner);
+      align-items: baseline;
     }
-    .cache-cell {
-      min-width: 0;
-      padding: 22px 20px 24px 0;
-      border-right: 1px solid var(--rule-inner);
-    }
-    .cache-cell:not(:first-child) { padding-left: 20px; }
-    .cache-cell:last-child { border-right: none; padding-right: 0; }
-    .cell-code {
+    .ed-head { min-width: 0; }
+    .ed-num {
       font-family: var(--font-mono);
       font-size: 11px;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.12em;
       color: var(--ink-muted);
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
-    .cell-title {
-      margin: 0 0 10px;
-      font-size: 15.2px;
+    .ed-title {
+      margin: 0;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--ink-main);
-      line-height: 1.4;
+      line-height: 1.45;
     }
-    .cell-desc {
+    .ed-body { min-width: 0; }
+    .ed-body p {
       margin: 0;
-      font-size: 13.5px;
-      line-height: 1.78;
+      font-size: 14.4px;
+      line-height: 1.85;
       color: var(--ink-body);
     }
 
-    /* S03 Part I Evidence Contact Sheet [Break] */
+    /* Evidence Contact Sheet */
     .evidence-pair {
+      margin-top: 32px;
       display: grid;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
-    .shot-card {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .shot-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
     .shot-viewport {
       background: var(--bg-slot);
       border: 1px solid var(--rule-inner);
@@ -437,19 +364,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 230px;
+      min-height: 220px;
       cursor: zoom-in;
       transition: border-color 0.15s ease;
     }
     .shot-viewport:hover { border-color: var(--accent-aux); }
-    .shot-viewport img {
-      display: block;
-      max-width: 100%;
-      max-height: 310px;
-      width: auto;
-      height: auto;
-      border-radius: 2px;
-    }
+    .shot-viewport img { display: block; max-width: 100%; max-height: 300px; width: auto; height: auto; border-radius: 2px; }
     .shot-caption {
       display: flex;
       align-items: baseline;
@@ -458,86 +378,34 @@
       font-size: 13px;
       color: var(--ink-body);
     }
-    .shot-idx {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-      flex-shrink: 0;
-    }
+    .shot-idx { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); flex-shrink: 0; }
 
-    /* S04 Part II: OpenSky Windows Refinements [Dense] */
+    /* Part II Base Inheritance & Proof */
     .base-strip {
-      padding: 15px 18px;
-      margin-bottom: 28px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
       background: var(--bg-panel);
       border: 1px solid var(--rule-outer);
       border-radius: 4px;
-      font-size: 13.8px;
-      line-height: 1.78;
+      font-size: 14px;
+      line-height: 1.8;
       color: var(--ink-body);
     }
     .base-strip strong { color: var(--ink-main); }
     .base-strip a { color: var(--ink-main); border-bottom: 1px solid var(--rule-outer); }
 
-    .refine-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 36px;
-      margin-bottom: 34px;
-    }
-    .refine-item {
-      min-width: 0;
-      padding-top: 18px;
-      border-top: 1.5px solid var(--rule-outer);
-    }
-    .refine-tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
-    }
-    .refine-item h3 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-main);
-    }
-    .refine-item p {
-      margin: 0;
-      font-size: 13.8px;
-      line-height: 1.82;
-      color: var(--ink-body);
-    }
-
     .uia-proof {
+      margin-top: 32px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 28px;
       align-items: center;
-      padding-top: 28px;
-      border-top: 1px solid var(--rule-inner);
     }
     .uia-proof-copy { min-width: 0; }
-    .uia-proof-copy h3 {
-      margin: 0 0 10px;
-      font-size: 15.5px;
-      color: var(--ink-main);
-    }
-    .uia-proof-copy p {
-      margin: 0 0 12px;
-      font-size: 13.8px;
-      line-height: 1.8;
-      color: var(--ink-body);
-    }
-    .uia-proof-copy p:last-child { margin-bottom: 0; }
-    .uia-proof-meta {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
+    .uia-proof-copy p { margin: 0 0 10px; font-size: 14px; line-height: 1.82; color: var(--ink-body); }
+    .uia-proof-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); margin: 0; }
 
-    /* S05 Interactive Router & Approval Console [Break] */
+    /* S04 Interactive Console [Break] */
     .console-shell {
       background: var(--bg-panel);
       border: 1px solid var(--rule-outer);
@@ -567,11 +435,7 @@
       transition: all 0.15s ease;
     }
     .sc-btn:hover { color: var(--ink-main); border-color: var(--rule-outer); }
-    .sc-btn.active {
-      color: var(--ink-main);
-      background: var(--bg-focus);
-      border-color: var(--accent-aux);
-    }
+    .sc-btn.active { color: var(--ink-main); background: var(--bg-focus); border-color: var(--accent-aux); }
     .mode-switch {
       display: inline-flex;
       border: 1px solid var(--rule-outer);
@@ -590,43 +454,29 @@
     }
     .mode-btn.active { background: var(--bg-btn); color: var(--ink-main); }
     .console-body {
-      padding: 24px 22px;
+      padding: 22px;
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
-    .layer-ladder {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 18px;
-    }
+    .layer-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
     .layer-cell {
       min-width: 0;
-      padding: 10px 10px;
+      padding: 10px;
       border: 1px solid var(--rule-inner);
       background: var(--bg-slot);
       border-radius: 3px;
       opacity: 0.48;
       transition: opacity 0.15s ease, border-color 0.15s ease;
     }
-    .layer-cell.hit {
-      opacity: 1;
-      border-color: var(--accent-bright);
-      background: var(--bg-focus);
-    }
-    .layer-code {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-main);
-      font-weight: 700;
-    }
+    .layer-cell.hit { opacity: 1; border-color: var(--accent-bright); background: var(--bg-focus); }
+    .layer-code { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-main); font-weight: 700; }
     .layer-name { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
-    .console-kv { display: grid; gap: 12px; }
+    .console-kv { display: grid; gap: 10px; }
     .kv-row {
       display: grid;
-      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-columns: 84px minmax(0, 1fr);
       gap: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--rule-inner);
@@ -666,7 +516,7 @@
       word-break: break-word;
     }
 
-    /* S06 Release Plaque & Boundaries [Loose] */
+    /* S05 Release & Boundaries [Loose] */
     .release-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -690,13 +540,7 @@
       margin-bottom: 16px;
       border-bottom: 1px solid var(--rule-inner);
     }
-    .plaque-file {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      color: var(--ink-main);
-      font-weight: 700;
-      word-break: break-all;
-    }
+    .plaque-file { font-family: var(--font-mono); font-size: 14px; color: var(--ink-main); font-weight: 700; word-break: break-all; }
     .plaque-size { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
     .hash-bar {
       min-width: 0;
@@ -741,35 +585,23 @@
       padding: 13px 14px;
       overflow-x: auto;
     }
-    .cmd-box pre {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.7;
-      color: var(--ink-body);
-    }
+    .cmd-box pre { margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--ink-body); }
 
-    .bounds-box { min-width: 0; padding-top: 4px; }
+    .bounds-box { min-width: 0; padding-top: 2px; }
     .bounds-box h3 { margin: 0 0 12px; font-size: 15.5px; color: var(--ink-main); }
-    .bounds-list {
-      margin: 0 0 20px;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 10px;
-    }
+    .bounds-list { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 10px; }
     .bounds-list li {
       padding-left: 14px;
       border-left: 1.5px solid var(--rule-outer);
-      font-size: 13.5px;
-      line-height: 1.72;
+      font-size: 13.8px;
+      line-height: 1.75;
       color: var(--ink-body);
     }
     .ack-note {
       padding-top: 16px;
       border-top: 1px solid var(--rule-inner);
       font-size: 13px;
-      line-height: 1.75;
+      line-height: 1.78;
       color: var(--ink-muted);
     }
     .ack-note a { color: var(--ink-body); border-bottom: 1px solid var(--rule-outer); }
@@ -803,20 +635,8 @@
       padding: 24px;
     }
     .lightbox.open { display: flex; }
-    .lb-inner {
-      max-width: 1120px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
-    .lb-inner img {
-      max-width: 100%;
-      max-height: 82vh;
-      border: 1px solid var(--rule-outer);
-      border-radius: 3px;
-    }
+    .lb-inner { max-width: 1120px; max-height: 92vh; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+    .lb-inner img { max-width: 100%; max-height: 82vh; border: 1px solid var(--rule-outer); border-radius: 3px; }
     .lb-cap { font-size: 13px; color: var(--ink-body); text-align: center; }
     .lb-close {
       position: fixed;
@@ -832,33 +652,17 @@
       cursor: pointer;
     }
 
-    /* Mobile Native Adaptation (<= 720px) */
     @media (max-width: 720px) {
       .hdr-inner { padding: 12px 16px; gap: 10px; }
       .hdr-nav, .brand-ver, .hdr-repo-link { display: none; }
       .brand-name { font-size: 12px; letter-spacing: 0.1em; }
       main { padding: 0 16px calc(52px + env(safe-area-inset-bottom, 0px)); }
-      section, .hero { padding: 42px 0; }
-      .hero-top,
-      .intro-prose,
-      .evidence-pair,
-      .refine-grid,
-      .uia-proof,
-      .console-body,
-      .release-grid {
+      section, .hero { padding: 40px 0; }
+      .hero-top, .ed-row, .evidence-pair, .uia-proof, .console-body, .release-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 22px;
+        gap: 18px;
       }
-      .cache-grid {
-        grid-template-columns: minmax(0, 1fr);
-        border-top: none;
-      }
-      .cache-cell {
-        padding: 16px 0;
-        border-right: none;
-        border-top: 1px solid var(--rule-inner);
-      }
-      .cache-cell:not(:first-child) { padding-left: 0; }
+      .ed-row { padding: 18px 0; gap: 8px; }
       .mobile-scroll-hint { display: block; }
       .layer-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kv-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -898,14 +702,14 @@
   </header>
 
   <main id="top">
-    <!-- S01: Lineage, Positioning & Hero Live Frame -->
+    <!-- S01: Positioning & Hero Live Frame -->
     <section class="hero">
       <div class="hero-top">
         <div class="hero-copy">
           <div class="hero-eyebrow">Modified from OpenSky · Windows x64</div>
           <h1>AGY Computer Use</h1>
-          <p class="hero-lead">由开源项目 <strong>OpenSky</strong> 改造视频流输入逻辑而来——用本地内存环形录制动态缓存与按需取帧替换持续视频推流，叠加 Windows 细节精修，实现<strong>低 Token 配额的高精度 Computer Use</strong>。</p>
-          <div class="position-note">定位直白：做不到帧级实时操控，但能用极低配额一口气又快又稳把多步桌面任务跑通。</div>
+          <p class="hero-lead">面向 Antigravity 的 Windows 桌面操控插件。本项目基于开源项目 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">OpenSky</a> 改造，替换了它的持续视频流输入逻辑，改为本地环形缓存与按需取帧，同时对 Windows 上的操控和防错细节做了精修。</p>
+          <div class="position-note">定位很明确：做不到帧级实时操控，但可以在较低的 Token 消耗下，比较稳、比较快地把一整段多步桌面任务跑通。</div>
           <div class="hero-btns">
             <a class="btn" href="https://github.com/systemsssx/agy-computer-use/releases/download/v1.0.0/agy-computer-use-v1.0.0-win-x64.zip">下载插件包 (11.72 MB)</a>
             <a class="btn btn-ghost" href="https://github.com/systemsssx/agy-computer-use" target="_blank" rel="noopener">查看 GitHub 仓库</a>
@@ -918,7 +722,7 @@
         </div>
         <div class="hero-stage">
           <div class="optical-frame">
-            <img src="./assets/01-observe-annotated.jpg" alt="窗口标注观测帧：左上角红底编号锚点与 0-1000 细标尺" data-lightbox="按需抽出的窗口标注观测帧：主窗口与弹出菜单并集裁剪，叠加 0-1000 坐标标尺与左上角 UIA3 编号" />
+            <img src="./assets/01-observe-annotated.jpg" alt="窗口标注观测帧：左上角红底编号锚点与 0-1000 细标尺" data-lightbox="按需抽出的窗口标注帧：叠加 0-1000 坐标标尺与左上角 UIA3 编号" />
             <div class="frame-cap">
               <span>OBSERVE · LATEST FRAME</span>
               <span>GRID 0-1000 · BADGES #1-#9</span>
@@ -926,146 +730,157 @@
           </div>
         </div>
       </div>
-
-      <div class="intro-prose">
-        <p><a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">OpenSky</a> 在原生桌面操控与防错护栏上打下了扎实基础，但如果持续向模型推送视频流或高频全屏截图，配额消耗很快。我们将它面向 Antigravity 与 Windows 重构了整条视觉输入链路，专门接管微信、系统设置、Office 或原生客户端弹窗这类无 CLI 接口的操作。</p>
-        <p>整个插件分为前后两段：前半段把屏幕录制留在本地内存里动态滚动并按需取帧，省掉无效图像载荷；后半段在保留 OpenSky 护栏的基础上做深 Windows 实战细节精修，让代理不必纠结实时帧率，却能一口气稳准跑通完整任务。</p>
-      </div>
     </section>
 
-    <!-- S02: PART I — Rolling Frame Extraction & Dynamic Cache -->
+    <!-- S02: PART I — Frame Extraction & Dynamic Cache -->
     <section id="part-capture">
-      <div class="sec-kicker">PART I / VIDEO FRAME &amp; DYNAMIC CACHE</div>
+      <div class="sec-kicker">PART I / FRAME CACHE INPUT</div>
       <h2>前半段：视频取帧与动态缓存逻辑</h2>
-      <p class="sec-lead">替换掉高耗额度的持续视频流输入——本地常驻引擎一直在内存里静默录屏并自动淘汰旧帧，模型只在真正需要做判断的那一刻，向缓存精准索要最小画面载荷。</p>
 
-      <div class="mobile-scroll-hint">← 左右滑动查看缓存轨道 →</div>
+      <div class="mobile-scroll-hint">← 左右滑动查看缓存路径 →</div>
       <div class="flow-rail-wrap">
-        <svg class="flow-rail-svg" viewBox="0 0 960 70" fill="none" role="img" aria-label="本地视频取帧与动态缓存四阶段轨道">
+        <svg class="flow-rail-svg" viewBox="0 0 960 68" fill="none" role="img" aria-label="本地视频取帧与动态缓存路径">
           <line x1="28" y1="26" x2="932" y2="26" stroke="#30353C" stroke-width="1.2"/>
           <line x1="28" y1="26" x2="932" y2="26" stroke="#7E858F" stroke-width="1" stroke-dasharray="3 6"/>
           <circle cx="28" cy="26" r="4.5" fill="#ECEEF1"/>
           <circle cx="330" cy="26" r="4.5" fill="#ECEEF1"/>
           <circle cx="632" cy="26" r="4.5" fill="#ECEEF1"/>
           <circle cx="932" cy="26" r="4.5" fill="#6A9985"/>
-          <text x="28" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5">01 RAM RING RECORD</text>
-          <text x="330" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">02 16x16 TILE DIFF</text>
-          <text x="632" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">03 PINNED ON-DEMAND</text>
-          <text x="932" y="54" fill="#6A9985" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="end">04 SETTLE &amp; ZERO</text>
+          <text x="28" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5">01 RAM RING</text>
+          <text x="330" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">02 16x16 DIFF</text>
+          <text x="632" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">03 PINNED EXTRACT</text>
+          <text x="932" y="54" fill="#6A9985" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="end">04 IDLE CLEAR</text>
         </svg>
       </div>
 
-      <div class="cache-grid">
-        <div class="cache-cell">
-          <div class="cell-code">01 / ZERO-DISK RING</div>
-          <h3 class="cell-title">双轨零落盘内存录制</h3>
-          <p class="cell-desc">后台持续采集活动显示器，在内存中仅滚存 4 帧原分辨率热轨（近 5 秒）与 20 帧压缩事件关键帧轨（近 15 秒）；绝不写盘，也不向模型持续推流，视频流输入额度归零。</p>
+      <div class="editorial-list">
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">01 / MEMORY RING</div>
+            <h3 class="ed-title">本地内存环形缓存</h3>
+          </div>
+          <div class="ed-body">
+            <p>后台常驻进程会把当前显示器的画面留在本地内存的环形缓存里，保存近期 4 帧原图和 20 帧变化关键帧，不写磁盘，也不持续向模型推送视频流。超过 30 秒无操作时会自动释放缓存，任务结束也可以附带清空。</p>
+          </div>
         </div>
-        <div class="cache-cell">
-          <div class="cell-code">02 / UNION &amp; TILE DIFF</div>
-          <h3 class="cell-title">并集裁剪与分块峰值差分</h3>
-          <p class="cell-desc">出图前自动合并主窗口与同进程右键菜单或下拉框的并集，并遮罩异源系统通知横幅。每帧切 16×16 网格计算单格峰值变化，单格超 8% 或全局超 1.5% 即落入事件轨，不漏小图标与短暂提示条。</p>
+
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">02 / CROP &amp; DIFF</div>
+            <h3 class="ed-title">窗口并集裁剪与分块差分</h3>
+          </div>
+          <div class="ed-body">
+            <p>截帧时会合并主窗口和同进程右键菜单或下拉框的区域，并遮盖其他进程弹出的系统通知横幅。程序按 16×16 网格计算局部峰值变化，单格变化达到 8% 或全局达到 1.5% 就记入关键帧，减少漏拍小按钮变色和短暂提示条。</p>
+          </div>
         </div>
-        <div class="cache-cell">
-          <div class="cell-code">03 / PINNED EXTRACT</div>
-          <h3 class="cell-title">独立钉帧与四种按需取法</h3>
-          <p class="cell-desc">最近一次观测帧单独钉在内存中，热轨继续滚动也不会冲掉目标原帧。新窗抽 1 张标注图，同窗复用走纯文本增量，遇到转瞬即逝的弹窗拼 2 到 3 帧回溯胶片条，小字模糊时对钉帧做无损局部放大。</p>
-        </div>
-        <div class="cache-cell">
-          <div class="cell-code">04 / DYNAMIC EVICTION</div>
-          <h3 class="cell-title">闲置淘汰与尾步即时清零</h3>
-          <p class="cell-desc">连续 30 秒无任务请求时后台自动清空全部内存帧释放占用；动作执行完后本地检测画面像素停稳再返回结果，任务最后一步可直接附带清缓存标记当场归零内存。</p>
+
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">03 / ON-DEMAND</div>
+            <h3 class="ed-title">独立钉帧与按需取图</h3>
+          </div>
+          <div class="ed-body">
+            <p>最近一次观测帧会单独钉在内存里，缓存继续滚动时不会被顶掉。后续按当前回合需要拉取对应数据：进入新窗口取 1 张标注图，留在同窗只传 UIA3 增量文本，遇到短暂闪现拼出 2 到 3 帧回溯图，细节看不清时对钉住的原帧做无损局部放大。</p>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- S03: PART I Evidence Captures -->
-    <section id="capture-proof">
-      <div class="sec-kicker">PART I / LIVE FRAME EVIDENCE</div>
-      <h2>不推视频流，同样留住瞬态与高清细节</h2>
 
       <div class="evidence-pair">
         <div class="shot-card">
           <div class="shot-viewport">
-            <img src="./assets/02-replay-strip.jpg" alt="环形缓存抓取 520 毫秒红绿瞬态变化的 replay 胶片条" data-lightbox="瞬态回溯胶片条：不向模型推流，仅花一张图额度把动作后 0.06 秒的琥珀瞬态提示与 0.82 秒定格状态并排拼接" />
+            <img src="./assets/02-replay-strip.jpg" alt="动作后 0.06 秒瞬态提示与 0.82 秒定格的 replay 回溯图" data-lightbox="replay 回溯图：动作后 0.06 秒的瞬态提示与 0.82 秒定格状态并排拼接" />
           </div>
           <div class="shot-caption">
-            <span>瞬态回溯：仅花一张图额度抓下 0.06s 闪现提示与 0.82s 定格画面</span>
+            <span>动作后 0.06s 瞬态提示与 0.82s 定格画面拼接</span>
             <span class="shot-idx">FIG 01 · REPLAY</span>
           </div>
         </div>
 
         <div class="shot-card">
           <div class="shot-viewport">
-            <img src="./assets/03-pinned-crop.jpg" alt="基于独立钉住历史帧的无损局部高清放大切片" data-lightbox="钉帧局部无损放大：热轨继续滚动后，仍能直接从已钉住的历史原帧裁切并叠加局部标尺" />
+            <img src="./assets/03-pinned-crop.jpg" alt="已钉住历史原帧的无损局部放大切片" data-lightbox="钉帧局部放大：从历史原帧无损裁切并叠加局部标尺" />
           </div>
           <div class="shot-caption">
-            <span>钉帧放大：热轨滚过后仍可从历史原帧无损裁切</span>
+            <span>从已钉住的历史原帧无损裁切局部区域</span>
             <span class="shot-idx">FIG 02 · CROP</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- S04: PART II — Windows Refinements on Top of OpenSky -->
+    <!-- S03: PART II — Windows Refinements on OpenSky -->
     <section id="part-opensky">
-      <div class="sec-kicker">PART II / OPENSKY WINDOWS REFINEMENTS</div>
-      <h2>后半段：基于 OpenSky 的 Windows 细节精修逻辑</h2>
-      <p class="sec-lead">拿到准确画面后，真正决定“能不能一口气跑通而不中途翻车”的是执行与防错细节。我们完整沿用了 OpenSky 的安全底盘，并针对 Windows 实战卡点做了四组系统精修。</p>
+      <div class="sec-kicker">PART II / OPENSKY REFINEMENTS</div>
+      <h2>后半段：OpenSky 的 Windows 细节精修</h2>
 
       <div class="base-strip">
-        <strong>保留自 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">saadkamal/opensky</a> 的核心底盘：</strong>去 Electron 化的纯 <code>user32.dll</code> 键鼠合成、点击前 <code>240×108</code>（<code>0.3%</code> 容差）局部像素补丁验真、快捷键规范化与隐私正则脱敏、人手一碰键鼠毫秒级抢权熔断，以及行动后验防复读状态机。
+        <strong>保留自 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">saadkamal/opensky</a> 的基础护栏：</strong>去 Electron 化的 <code>user32.dll</code> 键鼠合成、点击前 <code>240×108</code> 像素补丁校验（0.3% 容差）、快捷键规范化、隐私字段脱敏，以及人手触碰键鼠立即停止的抢权检测。
       </div>
 
-      <div class="refine-grid">
-        <div class="refine-item">
-          <div class="refine-tag">REFINEMENT 01 / ZERO-SHOT ENTRY</div>
-          <h3>零截屏直达唤窗与别名纠偏</h3>
-          <p>补齐免截图窗口枚举与直接聚焦能力，内置微信、计算器、VS Code、Chrome 等中英文别名和 Windows URI 直达，直接把后台或最小化软件拉到前台并顺手拍下首帧；同时剔除易误伤系统设置的 UWP 通用宿主别名，省去截全屏找任务栏的多余回合。</p>
+      <div class="editorial-list">
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">01 / WINDOW ENTRY</div>
+            <h3 class="ed-title">免截图唤窗与别名修正</h3>
+          </div>
+          <div class="ed-body">
+            <p>补充了免截图的窗口列举和直接聚焦能力，支持微信、计算器、VS Code 等常见中英文别名和 Windows URI 直达，能把后台或最小化窗口拉到前台并顺带取首帧。同时移除了容易误匹配系统设置的 UWP 通用宿主别名。</p>
+          </div>
         </div>
 
-        <div class="refine-item">
-          <div class="refine-tag">REFINEMENT 02 / UIA3 &amp; WINRT OCR</div>
-          <h3>COM UIA3 静默直触与 WinRT 中文补位</h3>
-          <p>独立 MTA 线程运行原生 <code>CUIAutomation8</code> 并主动唤醒 Chromium 控件树，支持六类静默操作。针对实战卡点补齐三处细节：按钮触发加 400ms 非阻塞防模态卡死、输入框赋值回读失败自动退回粘贴、红标改锚左上角不遮字；遇到自绘界面则按需启用简体中文优先并自动消除汉字空格的 WinRT OCR。</p>
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">02 / UIA3 &amp; OCR</div>
+            <h3 class="ed-title">UIA3 静默与 WinRT OCR</h3>
+          </div>
+          <div class="ed-body">
+            <p>常驻进程在独立 MTA 线程调用原生 <code>CUIAutomation8</code> 并主动唤醒 Chromium 控件树，支持按钮触发、输入框赋值、勾选、选页、展开和滚动六类静默操作。按钮触发加入 400ms 非阻塞超时防止模态窗卡死，赋值回读失败会自动退回粘贴，编号红标锚定在控件左上角避免遮挡文字。遇到自绘界面时，按需调用系统自带的 WinRT 简体中文 OCR 并合并汉字间多余空格。</p>
+          </div>
         </div>
 
-        <div class="refine-item">
-          <div class="refine-tag">REFINEMENT 03 / IME &amp; FOCUS GUARD</div>
-          <h3>中文输入法避坑、焦点归还与 UIPI 防线</h3>
-          <p>彻底规避中文拼音输入法导致的敲字串乱，改用零子进程 Win32 UTF-16 安全剪贴板备份粘贴并在输入后原样恢复剪贴板；任何中途打断或审批弹窗后按原 <code>HWND</code> 精准还原焦点再继续；执行前提前嗅探管理员提权窗口（UIPI）与安全桌面，绝不盲点空转。</p>
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">03 / IME &amp; FOCUS</div>
+            <h3 class="ed-title">中文输入法、焦点归还与权限嗅探</h3>
+          </div>
+          <div class="ed-body">
+            <p>文字输入改用零子进程 Win32 UTF-16 剪贴板粘贴，贴完后还原用户原本的剪贴板，避开中文输入法开启时的字符错乱。中途遇到确认弹窗打断焦点时，继续执行前会按原 <code>HWND</code> 切回目标窗口。执行前也会先检测管理员权限窗口（UIPI）和安全桌面，命中时暂停提示。</p>
+          </div>
         </div>
 
-        <div class="refine-item">
-          <div class="refine-tag">REFINEMENT 04 / ONE-SHOT EXECUTION</div>
-          <h3>压平回合数与默认免打扰安全闸门</h3>
-          <p>支持将“动作执行、等画面停稳验真、清缓存”合并进单回合；多步视觉任务由内嵌精简工具契约、默认走轻量高敏档位的独立子代理 <code>desktop-operator</code> 承接，防止历史截图在主对话滚雪球；审批钩子默认开启 <code>fast</code> 档放行常规点击与输入以一口气跑通流程，仅对高危破坏性快捷键强制拦截。</p>
+        <div class="ed-row">
+          <div class="ed-head">
+            <div class="ed-num">04 / TURNS &amp; GATE</div>
+            <h3 class="ed-title">回合合并、子代理隔离与安全闸门</h3>
+          </div>
+          <div class="ed-body">
+            <p>动作执行、等画面停稳验真和清空缓存可以合并在一次调用里完成。超过两步的视觉任务默认交由独立的 flash 档子代理 <code>desktop-operator</code> 处理，避免历史截图反复堆积在主对话里。审批钩子默认使用 <code>fast</code> 模式放行常规点击、输入和控件操作，仅对 Alt+F4、Ctrl+W、Delete、Shift+Delete 等破坏性快捷键强制弹窗确认，也可按需切回逐次确认的 <code>strict</code> 模式。</p>
+          </div>
         </div>
       </div>
 
       <div class="uia-proof">
         <div class="shot-card">
           <div class="shot-viewport">
-            <img src="./assets/04-calculator-uia.jpg" alt="Windows 11 原生计算器的 33 个 UIA3 控件标注帧" data-lightbox="Windows 11 原生计算器：105 毫秒扫描出 33 个可静默触发的 WinUI3 控件，左上角锚标零遮字" />
+            <img src="./assets/04-calculator-uia.jpg" alt="Windows 11 原生计算器 33 个 UIA3 控件标注帧" data-lightbox="Windows 11 原生计算器：105ms 扫描出 33 个 WinUI3 控件，红标锚定在左上角" />
           </div>
           <div class="shot-caption">
-            <span>Win11 计算器：105ms 检出 33 个控件，左上角锚标不遮字</span>
+            <span>Win11 计算器：105ms 检出 33 个控件</span>
             <span class="shot-idx">FIG 03 · UIA3</span>
           </div>
         </div>
         <div class="uia-proof-copy">
-          <h3>精修实拍：左上角红标与静默触发</h3>
-          <p>初版中心点标注常会盖住小按钮里的数字或汉字，且 UWP 计算器别名易误匹配系统设置窗口。精修后不仅准确锁定目标窗口，还将红底编号统一锚定到控件左上角，配合原生 COM UIA3 直接静默触发按键，全程不必移动鼠标。</p>
-          <p class="uia-proof-meta">TARGET: Win11 Calculator (WinUI3) · SCAN: 105ms · CONTROLS: 33</p>
+          <p>左上角锚定后的控件标注实拍。红底编号避开了按键中央的数字和符号，确认控件编号后可通过 COM UIA3 直接静默触发，不需要移动光标。</p>
+          <p class="uia-proof-meta">Win11 Calculator (WinUI3) · 105ms · 33 controls</p>
         </div>
       </div>
     </section>
 
-    <!-- S05: Interactive Refined Router & Gate Console -->
+    <!-- S04: Interactive Router & Gate Console -->
     <section id="console">
-      <div class="sec-kicker">PART II / INTERACTIVE CONSOLE</div>
-      <h2>精修路由与安全闸门试演</h2>
-      <p class="sec-lead">点选四类常见桌面操作，或切换默认免打扰（<code>fast</code>）与逐次确认（<code>strict</code>）两档闸门，直观查看插件如何分层压缩图像载荷并在高危快捷键处强制熔断。</p>
+      <div class="sec-kicker">INTERACTIVE CONSOLE</div>
+      <h2>路由与安全闸门试演</h2>
+      <p class="sec-lead">点选不同场景或切换 <code>fast</code> / <code>strict</code> 模式，查看对应的执行层级、图像载荷和钩子返回。</p>
 
       <div class="console-shell" id="routerConsole">
         <div class="console-bar">
@@ -1084,9 +899,9 @@
         <div class="console-body">
           <div>
             <div class="layer-ladder" aria-label="四层路由指示">
-              <div class="layer-cell" data-layer="L0"><div class="layer-code">L0</div><div class="layer-name">直达唤窗</div></div>
+              <div class="layer-cell" data-layer="L0"><div class="layer-code">L0</div><div class="layer-name">唤窗直达</div></div>
               <div class="layer-cell" data-layer="L1"><div class="layer-code">L1</div><div class="layer-name">UIA3 静默</div></div>
-              <div class="layer-cell" data-layer="L2"><div class="layer-code">L2</div><div class="layer-name">环形取帧</div></div>
+              <div class="layer-cell" data-layer="L2"><div class="layer-code">L2</div><div class="layer-name">缓存取帧</div></div>
               <div class="layer-cell" data-layer="L3"><div class="layer-code">L3</div><div class="layer-name">OpenSky 护栏</div></div>
             </div>
             <div class="console-kv">
@@ -1099,7 +914,7 @@
                 <div class="kv-v" id="outPayload"></div>
               </div>
               <div class="kv-row">
-                <div class="kv-k">精修护栏</div>
+                <div class="kv-k">检查机制</div>
                 <div class="kv-v" id="outGuard"></div>
               </div>
             </div>
@@ -1116,10 +931,10 @@
       </div>
     </section>
 
-    <!-- S06: Boundaries, Release Plaque & OpenSky Attribution -->
+    <!-- S05: Boundaries, Release Plaque & OpenSky Attribution -->
     <section id="release">
       <div class="sec-kicker">BOUNDARIES &amp; RELEASE</div>
-      <h2>适用边界、发行包与 OpenSky 致谢</h2>
+      <h2>边界、发行包与 OpenSky 致谢</h2>
 
       <div class="release-grid">
         <div class="plaque">
@@ -1140,24 +955,24 @@
           </div>
 
           <div class="cmd-box">
-            <pre># 解压发行包后一键安装到 Antigravity 插件目录
+            <pre># 解压发行包后安装到 Antigravity 插件目录
 .\install.ps1
 
-# 或从源码编译并部署（需 Node.js 22+ 与 .NET 8 SDK）
+# 从源码编译部署（需 Node.js 22+ 与 .NET 8 SDK）
 npm install &amp;&amp; npm run deploy</pre>
           </div>
         </div>
 
         <div class="bounds-box">
-          <h3>明确边界与运行前提</h3>
+          <h3>当前边界与运行前提</h3>
           <ul class="bounds-list">
-            <li><strong>非实时操控定位</strong>：刻意舍弃高成本视频流，专注低配额一口气跑通多步桌面任务；不适用于游戏、实时音画追踪或连续手绘拖拽。</li>
-            <li><strong>管理员提权窗口（UIPI）</strong>：普通权限下内核会阻断向管理员窗口的输入，引擎提前嗅探并提示手动接管。</li>
-            <li><strong>安全桌面与防截屏窗口</strong>：UAC 确认框、锁屏界面及开启 DRM / <code>WDA_EXCLUDEFROMCAPTURE</code> 的窗口无法采集，遇到时立即暂停。</li>
-            <li><strong>运行依赖</strong>：面向 Windows 10 / 11 x64，运行发行包需本机已装 Node.js 22+ 与 .NET 8 Desktop Runtime。</li>
+            <li><strong>非实时定位</strong>：不适用于游戏、实时音画追踪或连续手绘拖拽。</li>
+            <li><strong>管理员窗口（UIPI）</strong>：普通权限下系统会拦截对提权窗口的输入，遇到时需要手动接管。</li>
+            <li><strong>安全桌面与防截屏</strong>：UAC 弹窗、锁屏及开启 DRM 或 <code>WDA_EXCLUDEFROMCAPTURE</code> 的窗口无法采集。</li>
+            <li><strong>运行环境</strong>：Windows 10 / 11 x64，运行发行包需要 Node.js 22+ 与 .NET 8 Desktop Runtime。</li>
           </ul>
           <div class="ack-note">
-            本项目基于 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">saadkamal/opensky</a>（MIT License）改造视频流输入架构，并在 Windows 上精修了原生键鼠、UIA3、中文输入法与安全闸门，欢迎在 <a href="https://github.com/systemsssx/agy-computer-use/discussions" target="_blank" rel="noopener">Discussions</a> 交流。
+            本项目基于 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">saadkamal/opensky</a>（MIT License）改造，欢迎在 <a href="https://github.com/systemsssx/agy-computer-use/discussions" target="_blank" rel="noopener">Discussions</a> 交流适配情况。
           </div>
         </div>
       </div>
@@ -1187,8 +1002,8 @@ npm install &amp;&amp; npm run deploy</pre>
         list: {
           layers: ["L0"],
           tool: 'desktop_launch({ action: "list_windows" })',
-          payload: "0 张截图，仅返回可见窗口纯文本清单（约 120 Token）",
-          guard: "纯只读枚举，不抢焦点与鼠标，直接标出进程与管理员权限标记",
+          payload: "0 张截图，只返回可见窗口清单（约 120 Token）",
+          guard: "只读枚举，不切换焦点，附带进程名与管理员权限标记",
           decisions: {
             fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
             strict: { decision: "allow", level: "ok", json: { decision: "allow" } }
@@ -1197,8 +1012,8 @@ npm install &amp;&amp; npm run deploy</pre>
         uia: {
           layers: ["L1", "L2"],
           tool: 'desktop_uia_act({ controlId: "#1", action: "set_value" }) -> invoke("#4")',
-          payload: "首帧看清后，同窗连点仅回传 UIA3 增量 Diff（0 图像 Token）",
-          guard: "核对句柄未漂移；Invoke 设 400ms 非阻塞防卡死，赋值失败退回粘贴",
+          payload: "首帧看清后，同窗操作只回传 UIA3 增量文本",
+          guard: "校验句柄与控件状态，Invoke 设 400ms 超时，赋值失败退回粘贴",
           decisions: {
             fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
             strict: {
@@ -1211,8 +1026,8 @@ npm install &amp;&amp; npm run deploy</pre>
         wechat: {
           layers: ["L0", "L2", "L3"],
           tool: 'desktop_launch(focus, "wechat") -> desktop_act([click, paste, wait, enter])',
-          payload: "1 张窗口图确认聊天对象 + 尾步合并验真并当场清零内存缓存",
-          guard: "点前校验 240×108 补丁未变；UTF-16 安全剪贴板绕开中文输入法串字",
+          payload: "1 张窗口图确认聊天对象，最后一步合并验真并清空缓存",
+          guard: "点前核对 240×108 像素补丁，UTF-16 剪贴板粘贴避开中文输入法",
           decisions: {
             fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
             strict: {
@@ -1225,8 +1040,8 @@ npm install &amp;&amp; npm run deploy</pre>
         altf4: {
           layers: ["L3"],
           tool: 'desktop_act({ steps: [{ action: "press", text: "Alt+F4" }] })',
-          payload: "命中破坏性快捷键黑名单，在发送按键前由钩子强制拦截",
-          guard: "无视已缓存的始终允许，必须由本人显式确认后才放行并还原焦点",
+          payload: "命中破坏性快捷键名单，发送按键前由钩子拦截",
+          guard: "忽略已缓存的始终允许权限，需要人工确认后才放行并恢复焦点",
           decisions: {
             fast: {
               decision: "force_ask",
