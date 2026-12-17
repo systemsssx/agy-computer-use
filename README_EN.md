@@ -1,44 +1,56 @@
 # AGY Computer Use
 
-**[Showcase & Interactive Console](https://systemsssx.github.io/agy-computer-use/)** · [中文文档](README.md) · [Release v1.0.0](https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0) · [Discussions](https://github.com/systemsssx/agy-computer-use/discussions)
+[中文 README](./README.md) · [Technical Showcase & Interactive Router](https://systemsssx.github.io/agy-computer-use/) · [Download v1.0.0](https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0) · [Discussions](https://github.com/systemsssx/agy-computer-use/discussions)
 
-A low-quota, high-accuracy Windows desktop automation plugin for Antigravity, combining a zero-disk rolling memory capture ring buffer, COM UIA3 silent control patterns, WinRT Chinese/English OCR, and OpenSky's safety guard.
+An Antigravity plugin for Windows adapted from [**saadkamal/opensky**](https://github.com/saadkamal/opensky) (MIT) by **replacing its continuous video-stream input pipeline** with a local rolling-capture dynamic ring buffer and on-demand keyframe extraction, paired with a deeply refined Windows OpenSky execution stack — engineered for **low-token-quota, high-accuracy Computer Use**.
 
-![AGY Computer Use annotated window observation](docs/assets/01-observe-annotated.jpg)
+> **Clear Positioning**: This plugin is **not built for real-time frame-by-frame control** (such as gaming or live continuous dragging). It is purpose-built to **complete multi-step native Windows desktop tasks swiftly and accurately in one clean run** without burning token quota.
 
-## Key Capabilities
+![AGY Computer Use Annotated Observe Frame](./docs/assets/01-observe-annotated.jpg)
 
-- **Rolling Memory Capture & On-Demand Sampling**: Captures the active monitor in memory with window-plus-popup union cropping and `16×16` tile-max diff (auto-clears after 30s idle). Pulls latest frames, stitches 2–3 frame transient `replay` strips, or crops pinned historical frames losslessly without streaming API costs.
-- **Zero-Screenshot Window Focus & COM UIA3 Silent Patterns**: Raises running windows or Windows URI deep links directly via `desktop_launch`; runs native COM UIA3 on an MTA thread for mouse-free `invoke`, `set_value`, `toggle`, `select`, `expand`, and `scroll_into_view` with incremental diffs plus built-in WinRT OCR.
-- **OpenSky Safety Guard & Hook Gate**: Pure `koffi` Win32 input synthesis, `240×108` pre-click `patchMatches` visual verification, Chinese IME shortcut guard, clipboard-safe paste, and instant human takeover abort. The `PreToolUse` hook allows routine clicks/typing by default while enforcing `force_ask` on destructive chords (`Alt+F4`, `Ctrl+W`, `Shift+Delete`; set `AGY_CU_REVIEW_MODE=strict` for per-action prompts).
-- **Context-Isolated Subagent**: Multi-step visual workflows run inside `desktop-operator` (`flash` tier by default with embedded tool schemas) so screenshots never bloat the main conversation.
+---
 
-## Installation
+## Architecture: Frame-Caching Input × Refined OpenSky Execution
 
-### Option 1: Prebuilt Release ZIP (Recommended)
+### First Half: Rolling Frame Extraction & Dynamic Cache (Replacing Video Streaming)
+- **Zero-Disk Dual-Track Memory Ring Buffer (`.NET 8` Sidecar)**: Continuously captures the active monitor in RAM (4 full-res Hot Track frames over ~5s + 20 compressed Event Keyframes over ~15s) with zero disk writes and zero continuous streaming to the model.
+- **Same-Process Popup Union & `16×16` Tile-Max Diff**: Crops the union of the foreground window and same-process menus/popups while masking foreign toast banners; flags event frames whenever any single tile shifts `>= 8%` (or global `>= 1.5%`) so subtle spinners and transient toasts are never missed.
+- **Pinned Historical Frame & 4 On-Demand Modes**: Pins the last observed frame against Hot Track eviction so the agent pulls only what it needs: single `latest` frame, zero-image `uia_only` diff, 2–3 frame transient `replay` strip, or lossless historical `crop`.
+- **Dynamic Cache Eviction**: Auto-clears RAM after 30s of idle time and zeroes immediately via `clearCacheAfter` once the final action settles.
 
-Download from [Releases v1.0.0](https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0), extract, and run the installer in PowerShell:
+### Second Half: Windows Refinements on Top of OpenSky
+- **Core OpenSky Guardrails Preserved**: Electron-free `koffi` Win32 `user32.dll` input synthesis, pre-click `240×108` (`0.3%` tolerance) visual `patchMatches` verification, shortcut normalization, privacy regex redaction, millisecond human-takeover abort, and post-action loop guards.
+- **Zero-Screenshot Focus & COM UIA3 Silent Patterns**: Direct `list_windows` / `focus` / `launch_or_focus` (with Chinese/English app aliases and UWP host-alias fixes) plus Windows URI Deep Links; dedicated MTA-thread `CUIAutomation8` with 6 silent patterns, a 400ms non-blocking `Invoke` modal guard, `set_value` readback with React clipboard fallback, top-left red badge anchoring, and built-in WinRT Chinese/English OCR with CJK space collapsing.
+- **Chinese IME, Focus Recovery & UIPI Defenses**: Zero-subprocess Win32 UTF-16 backup-and-paste bypasses Chinese IME mangling; exact `HWND` focus restoration resumes after interruptions; elevated UIPI windows and secure desktops are sniffed upfront.
+- **Turn Compression & Frictionless Safety Gate**: `observeAfter` + `clearCacheAfter` collapse multi-step round-trips; the context-isolated `desktop-operator` subagent (`flash` tier default) embeds compact tool contracts to keep screenshots out of the main chat; the default `fast` `PreToolUse` gate allows routine clicks, typing, and UIA calls so tasks run end-to-end smoothly, enforcing `force_ask` only on destructive shortcuts (`Alt+F4`, `Ctrl+W`, `Delete`, `Shift+Delete`, `Meta+R`/`L`; optional `AGY_CU_REVIEW_MODE=strict`).
 
-| Asset | Size | SHA256 |
-| :--- | :---: | :--- |
-| `agy-computer-use-v1.0.0-win-x64.zip` | `11.72 MB` | `23B227688DCDA9A8DC27EBE95D7151DA0ABF15F007B0C1F3A42B97B09A1DE68D` |
+> See the full two-part technical breakdown, live `replay` / `crop` / Win11 Calculator captures, and interactive 4-layer router at the **[Technical Showcase Page](https://systemsssx.github.io/agy-computer-use/)**.
+
+---
+
+## Quick Install
+
+### Option 1: Prebuilt Release Archive (Recommended)
+Download `agy-computer-use-v1.0.0-win-x64.zip` (`11.72 MB`) from [Release v1.0.0](https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0), extract it, and run in PowerShell:
 
 ```powershell
 .\install.ps1
 ```
 
-### Option 2: Build & Deploy from Source
-
-Requires Windows 10 / 11 x64, Node.js 22+, and .NET 8 SDK.
+### Option 2: Build & Verify from Source
+Requires Windows 10 / 11 x64, Node.js 22+, and .NET 8 SDK:
 
 ```powershell
-git clone https://github.com/systemsssx/agy-computer-use.git
-cd agy-computer-use
 npm install
 npm run deploy
+npm test
+npm run test:live
 ```
+
+---
 
 ## Boundaries & Attribution
 
-- Respects Windows OS boundaries: cannot control elevated Administrator windows (UIPI), UAC/lock-screen secure desktops, or DRM capture-protected windows, and pauses immediately on human takeover.
-- Native Win32 input synthesis, shortcut validation, privacy filtering, and patch-diff verification are adapted from [saadkamal/opensky](https://github.com/saadkamal/opensky) (MIT License).
+- **Non-Realtime Scope**: Designed to finish multi-step desktop tasks cleanly in one shot under tight token budgets; not intended for games or real-time continuous dragging.
+- **Windows OS Boundaries**: Non-elevated sessions cannot drive elevated (UIPI) windows; UAC prompts, lock screens, and DRM / `WDA_EXCLUDEFROMCAPTURE` windows cannot be captured and trigger an immediate pause.
+- **Attribution & License**: Adapted from [saadkamal/opensky](https://github.com/saadkamal/opensky) (MIT License) with a redesigned rolling-frame-cache input architecture and Windows refinements. Released under the [MIT License](./LICENSE).
