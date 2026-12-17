@@ -1,0 +1,19 @@
+{
+  "name": "agy-computer-use",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Windows-first Antigravity computer-use plugin combining a zero-cost rolling capture ring buffer, COM UIA3 silent patterns, WinRT Chinese/English OCR, and OpenSky's safety guard.",
+  "scripts": {
+    "build:sidecar": "dotnet publish sidecar/AgyDesktopSidecar.csproj -c Release -r win-x64 --no-self-contained -o dist/sidecar",
+    "start": "node server/index.mjs",
+    "test": "node --test test/unit.test.mjs",
+    "test:live": "node test/live-verify.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "koffi": "^3.5.0",
+    "zod": "^3.25.0"
+  }
+}

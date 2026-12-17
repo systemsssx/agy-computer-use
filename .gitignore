@@ -1,0 +1,21 @@
+# Local dependencies & build outputs
+node_modules/
+dist/
+sidecar/bin/
+sidecar/obj/
+*.log
+*.tmp
+
+# Local project tracking & pre-flight outline drafts (never commit)
+01_项目过程记录.md
+02_项目全局总结.md
+03_文件分类与清理清单.md
+行文逻辑.txt
+逐节大纲.txt
+逐页大纲.txt
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vs/
+*.user

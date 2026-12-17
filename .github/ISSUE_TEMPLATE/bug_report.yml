@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a bug in AGY Computer Use (Sidecar, UIA3, Ring Buffer, MCP, or Hooks)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Plugin Version
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Windows & Display Environment
+      description: Windows version, display count, DPI scaling (e.g., Windows 11 24H2, 2560x1440 125%)
+      placeholder: Windows 11, single monitor 1920x1080 100%
+    validations:
+      required: true
+  - type: input
+    id: target_app
+    attributes:
+      label: Target Desktop Application
+      description: Which native app were you automating (e.g., Notepad, WeChat, Calculator, Office)?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce & Expected Behavior
+      description: Describe the command/tool call, what happened, and what you expected. Avoid pasting private screenshots or API tokens.
+    validations:
+      required: true

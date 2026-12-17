@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "desktop": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/index.mjs",
+        "--data-dir=${PLUGIN_DATA}",
+        "--sidecar=${PLUGIN_ROOT}/sidecar-bin/AgyDesktopSidecar.exe"
+      ]
+    }
+  }
+}

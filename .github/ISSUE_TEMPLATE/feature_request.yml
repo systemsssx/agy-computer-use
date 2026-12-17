@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement or new Windows desktop automation capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What workflow or pain point does this solve?
+      description: Share the concrete native desktop app or task you want to automate more reliably.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Approach
+      description: Any preference on L0 launch/URI, L1 UIA3 pattern, L2 ring-buffer capture, or L3 guard behavior.
+    validations:
+      required: false

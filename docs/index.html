@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AGY Computer Use — Windows 原生桌面操控插件</title>
+  <meta name="description" content="面向 Antigravity 的 Windows 原生桌面操控插件：本地内存环形录制按需取帧、COM UIA3 静默直触、WinRT 中英文识别与高危快捷键闸门。" />
+  <meta property="og:title" content="AGY Computer Use — Windows 原生桌面操控插件" />
+  <meta property="og:description" content="本地内存环形录制按需取帧、COM UIA3 静默直触与分级审批闸门，低额度高准确控制无 API 的 Windows 桌面软件。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://systemsssx.github.io/agy-computer-use/" />
+  <meta property="og:image" content="https://systemsssx.github.io/agy-computer-use/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://systemsssx.github.io/agy-computer-use/social-preview.png" />
+  <style>
+    @font-face {
+      font-family: "Cormorant Garamond";
+      src: url("./fonts/CormorantGaramond-VF-latin.woff2") format("woff2");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Cormorant Garamond";
+      src: url("./fonts/CormorantGaramond-VF-latin-ext.woff2") format("woff2");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Cinzel";
+      src: url("./fonts/Cinzel-VF-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "AGYCode";
+      src: url("./fonts/AGYCode-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "AGYCode";
+      src: url("./fonts/AGYCode-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* U11 graphite_platinum (Leica Darkroom) */
+      --bg-main: #141517;
+      --bg-panel: #1C1E21;
+      --bg-slot: #0F1012;
+      --bg-focus: #24272B;
+      --bg-btn: #2B2F36;
+      --bg-btn-hover: #353B44;
+      --ink-main: #ECEEF1;
+      --ink-body: #BEC3CA;
+      --ink-muted: #818791;
+      --ink-faint: #555B64;
+      --accent-focus: #D2D6DC;
+      --accent-aux: #7E858F;
+      --accent-bright: #B4BAC4;
+      --rule-outer: #30353C;
+      --rule-inner: #24282E;
+      --sem-ok: #6A9985;
+      --sem-warn: #BFA16A;
+      --sem-err: #B86D6D;
+      --sel-bg: rgba(210, 214, 220, 0.20);
+      --font-display: "Cormorant Garamond", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-caps: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      --font-mono: "AGYCode", "Cascadia Mono", Consolas, monospace;
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: var(--sel-bg); color: var(--ink-main); }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--ink-body);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+      overflow-x: clip;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-slot); }
+    ::-webkit-scrollbar-thumb { background: var(--rule-outer); border-radius: 3px; }
+
+    a { color: var(--ink-main); text-decoration: none; }
+    a:hover { color: var(--accent-focus); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      color: var(--ink-main);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Sticky Darkroom Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--rule-inner);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .hdr-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: var(--font-caps);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--ink-main);
+      text-transform: uppercase;
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding-left: 8px;
+      border-left: 1px solid var(--rule-outer);
+    }
+    .hdr-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .hdr-nav a { color: var(--ink-muted); transition: color 0.15s ease; }
+    .hdr-nav a:hover { color: var(--ink-main); }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: var(--font-serif);
+      border: 1px solid var(--rule-outer);
+      background: var(--bg-btn);
+      color: var(--ink-main);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-btn-hover); border-color: var(--accent-aux); color: var(--ink-main); }
+    .btn-ghost { background: transparent; color: var(--ink-body); }
+    .btn-ghost:hover { background: var(--bg-panel); color: var(--ink-main); }
+    .btn-sm { padding: 6px 13px; font-size: 12.5px; }
+
+    /* Main Container */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--rule-inner);
+    }
+    section[id] { scroll-margin-top: 72px; }
+    section:last-of-type { border-bottom: none; padding-bottom: 32px; }
+
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sec-kicker::before {
+      content: "";
+      width: 14px;
+      height: 1px;
+      background: var(--accent-aux);
+    }
+    h2 {
+      margin: 0 0 22px;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 3vw, 27px);
+      font-weight: 600;
+      color: var(--ink-main);
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+    }
+
+    /* Optical right-angle viewfinder frame (U11 motif) */
+    .optical-frame {
+      position: relative;
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      padding: 12px;
+      border-radius: 4px;
+    }
+    .optical-frame::before,
+    .optical-frame::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .optical-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid var(--accent-bright);
+      border-left: 1.5px solid var(--accent-bright);
+    }
+    .optical-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1.5px solid var(--accent-bright);
+      border-right: 1.5px solid var(--accent-bright);
+    }
+
+    /* S01 Hero & Intro [Loose] */
+    .hero {
+      padding: 58px 0 64px;
+      border-bottom: 1px solid var(--rule-inner);
+    }
+    .hero-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 500;
+      color: var(--ink-main);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+    }
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 15.5px;
+      line-height: 1.82;
+      color: var(--ink-body);
+    }
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-top: 16px;
+      border-top: 1px solid var(--rule-inner);
+    }
+    .hero-stage { min-width: 0; }
+    .hero-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 2px;
+      cursor: zoom-in;
+    }
+    .frame-cap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .frame-cap span { white-space: nowrap; }
+
+    .intro-prose {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 1px solid var(--rule-inner);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 48px;
+    }
+    .intro-prose p {
+      margin: 0;
+      color: var(--ink-body);
+      font-size: 14.5px;
+      line-height: 1.85;
+    }
+
+    /* S02 Single Flow [Dense] */
+    .flow-rail-wrap {
+      margin: 12px 0 28px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .flow-rail-svg {
+      display: block;
+      width: 100%;
+      min-width: 620px;
+      height: 68px;
+    }
+    .mobile-scroll-hint {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--rule-outer);
+      border-bottom: 1px solid var(--rule-inner);
+    }
+    .flow-step {
+      min-width: 0;
+      padding: 22px 20px 24px 0;
+      border-right: 1px solid var(--rule-inner);
+    }
+    .flow-step:not(:first-child) { padding-left: 20px; }
+    .flow-step:last-child { border-right: none; padding-right: 0; }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-main);
+      margin: 0 0 8px;
+    }
+    .step-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink-body);
+    }
+
+    /* S03 Interactive Router & Approval Console [Break] */
+    .console-lead {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+    .console-shell {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule-outer);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .console-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--bg-slot);
+      border-bottom: 1px solid var(--rule-inner);
+    }
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sc-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-family: var(--font-serif);
+      color: var(--ink-muted);
+      background: transparent;
+      border: 1px solid var(--rule-inner);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sc-btn:hover { color: var(--ink-main); border-color: var(--rule-outer); }
+    .sc-btn.active {
+      color: var(--ink-main);
+      background: var(--bg-focus);
+      border-color: var(--accent-aux);
+    }
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule-outer);
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: transparent;
+      color: var(--ink-muted);
+      border: none;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--bg-btn);
+      color: var(--ink-main);
+    }
+    .console-body {
+      padding: 24px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .layer-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .layer-cell {
+      min-width: 0;
+      padding: 10px 10px;
+      border: 1px solid var(--rule-inner);
+      background: var(--bg-slot);
+      border-radius: 3px;
+      opacity: 0.48;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .layer-cell.hit {
+      opacity: 1;
+      border-color: var(--accent-bright);
+      background: var(--bg-focus);
+    }
+    .layer-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+    .layer-name {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .console-kv {
+      display: grid;
+      gap: 12px;
+    }
+    .kv-row {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule-inner);
+      font-size: 13.5px;
+    }
+    .kv-k {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .kv-v {
+      min-width: 0;
+      color: var(--ink-main);
+    }
+    .console-code-pane {
+      min-width: 0;
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      border-radius: 3px;
+      padding: 16px;
+    }
+    .decision-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule-inner);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .dot-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-main);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sem-ok);
+      flex-shrink: 0;
+    }
+    .dot.warn { background: var(--sem-warn); }
+    .dot.err { background: var(--sem-err); }
+    .json-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink-body);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* S04 Core Subsystems [Dense] */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .pillar {
+      min-width: 0;
+      padding-top: 18px;
+      border-top: 1.5px solid var(--rule-outer);
+    }
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .pillar h3 {
+      margin: 0 0 12px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+    .pillar p {
+      margin: 0 0 12px;
+      font-size: 13.8px;
+      line-height: 1.8;
+      color: var(--ink-body);
+    }
+    .pillar p:last-child { margin-bottom: 0; }
+
+    /* S05 Contact Sheet Gallery [Break] */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .shot-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .shot-card.wide { grid-column: span 2; }
+    .shot-viewport {
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      border-radius: 3px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+    .shot-viewport:hover { border-color: var(--accent-aux); }
+    .shot-viewport img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 2px;
+    }
+    .shot-caption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-body);
+    }
+    .shot-idx {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* S06 Release Plaque & Boundaries [Loose] */
+    .release-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .plaque {
+      min-width: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--rule-outer);
+      border-radius: 4px;
+      padding: 24px;
+    }
+    .plaque-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule-inner);
+    }
+    .plaque-file {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--ink-main);
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .plaque-size {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .hash-bar {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      border-radius: 3px;
+      margin-bottom: 18px;
+    }
+    .hash-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+    .hash-text {
+      min-width: 0;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-body);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-btn);
+      color: var(--ink-main);
+      border: 1px solid var(--rule-outer);
+      border-radius: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: var(--bg-btn-hover); }
+    .plaque-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cmd-box {
+      min-width: 0;
+      background: var(--bg-slot);
+      border: 1px solid var(--rule-inner);
+      border-radius: 3px;
+      padding: 13px 14px;
+      overflow-x: auto;
+    }
+    .cmd-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--ink-body);
+    }
+
+    .bounds-box {
+      min-width: 0;
+      padding-top: 6px;
+    }
+    .bounds-box h3 {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      color: var(--ink-main);
+    }
+    .bounds-list {
+      margin: 0 0 22px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .bounds-list li {
+      padding-left: 14px;
+      border-left: 1.5px solid var(--rule-outer);
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: var(--ink-body);
+    }
+    .ack-note {
+      padding-top: 16px;
+      border-top: 1px solid var(--rule-inner);
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+    .ack-note a { color: var(--ink-body); border-bottom: 1px solid var(--rule-outer); }
+
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 28px 36px;
+      border-top: 1px solid var(--rule-inner);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    footer a { color: var(--ink-muted); }
+    footer a:hover { color: var(--ink-main); }
+
+    /* Native Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 16, 18, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-inner {
+      max-width: 1120px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .lb-inner img {
+      max-width: 100%;
+      max-height: 82vh;
+      border: 1px solid var(--rule-outer);
+      border-radius: 3px;
+    }
+    .lb-cap {
+      font-size: 13px;
+      color: var(--ink-body);
+      text-align: center;
+    }
+    .lb-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: var(--bg-btn);
+      color: var(--ink-main);
+      border: 1px solid var(--rule-outer);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Mobile Native Adaptation (<= 720px) */
+    @media (max-width: 720px) {
+      .hdr-inner { padding: 12px 16px; gap: 10px; }
+      .hdr-nav, .brand-ver, .hdr-repo-link { display: none; }
+      .brand-name { font-size: 12px; letter-spacing: 0.1em; }
+      main { padding: 0 16px calc(52px + env(safe-area-inset-bottom, 0px)); }
+      section, .hero { padding: 42px 0; }
+      .hero-top,
+      .intro-prose,
+      .console-body,
+      .pillars,
+      .gallery-grid,
+      .release-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+      .shot-card.wide { grid-column: span 1; }
+      .flow-steps {
+        grid-template-columns: minmax(0, 1fr);
+        border-top: none;
+      }
+      .flow-step {
+        padding: 16px 0;
+        border-right: none;
+        border-top: 1px solid var(--rule-inner);
+      }
+      .flow-step:not(:first-child) { padding-left: 0; }
+      .mobile-scroll-hint { display: block; }
+      .layer-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kv-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .hero-btns .btn, .plaque-actions .btn { width: 100%; }
+      .plaque { padding: 18px 16px; }
+      .frame-cap { font-size: 10.5px; }
+      footer { padding: 18px 16px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+          <rect x="14" y="20" width="100" height="72" rx="10" stroke="#D2D6DC" stroke-width="6"/>
+          <path d="M44 106H84M64 92V106" stroke="#818791" stroke-width="6" stroke-linecap="round"/>
+          <rect x="31" y="38" width="26" height="14" rx="2" stroke="#D2D6DC" stroke-width="3.5"/>
+          <circle cx="88" cy="46" r="7" fill="#B86D6D"/>
+          <path d="M56 54L77 67L66 70L62 81L56 54Z" fill="#ECEEF1"/>
+        </svg>
+        <span class="brand-name">AGY Computer Use</span>
+        <span class="brand-ver">v1.0.0</span>
+      </a>
+      <nav class="hdr-nav" aria-label="页面导航">
+        <a href="#workflow">运转流程</a>
+        <a href="#console">路由试演</a>
+        <a href="#engine">引擎做法</a>
+        <a href="#gallery">真机切片</a>
+        <a href="#release">获取与边界</a>
+      </nav>
+      <div class="hdr-actions">
+        <a class="btn btn-ghost btn-sm hdr-repo-link" href="https://github.com/systemsssx/agy-computer-use" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-sm" href="#release">下载 v1.0.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- S01: Title, Hero Screenshot & Plain Intro -->
+    <section class="hero">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">Antigravity Plugin · Windows 10 / 11 x64</div>
+          <h1>AGY Computer Use</h1>
+          <p class="hero-lead">面向 Antigravity 的 Windows 原生桌面操控插件，用本地内存环形录制按需取帧、COM UIA3 静默直触与高危快捷键闸门控制无 API 的桌面软件。</p>
+          <div class="hero-btns">
+            <a class="btn" href="https://github.com/systemsssx/agy-computer-use/releases/download/v1.0.0/agy-computer-use-v1.0.0-win-x64.zip">下载插件包 (11.72 MB)</a>
+            <a class="btn btn-ghost" href="https://github.com/systemsssx/agy-computer-use" target="_blank" rel="noopener">查看仓库与文档</a>
+          </div>
+          <div class="hero-meta">
+            <span>MIT License</span>
+            <span>Node.js 22+ &amp; .NET 8</span>
+            <span>Zero Streaming Cost</span>
+          </div>
+        </div>
+        <div class="hero-stage">
+          <div class="optical-frame">
+            <img src="./assets/01-observe-annotated.jpg" alt="窗口标注观测帧：左上角红底编号锚点与 0-1000 细标尺" data-lightbox="真机窗口观测帧：自动裁剪活动窗口并叠加 0-1000 坐标标尺与左上角 UIA3 控件编号" />
+            <div class="frame-cap">
+              <span>OBSERVE · LATEST FRAME</span>
+              <span>GRID 0-1000 · BADGES #1-#9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-prose">
+        <p>日常在 Windows 上用代理干活时，代码、终端和网页都有现成接口，唯独微信、系统设置、Office 或原生客户端弹窗缺少命令行入口。这款插件专门接管这一小块需要看屏点按的原生软件操作，把网页和文件读写依然留给既有工具。</p>
+        <p>与持续推流消耗额度的做法不同，它把屏幕录制留在本地内存里滚动覆盖，只在需要决策的瞬间抽取关键画面，并优先用 Windows 原生无障碍接口直接触发控件。多数操作不需要移动鼠标，也不必把历史截屏堆进主对话。</p>
+      </div>
+    </section>
+
+    <!-- S02: How One Task Runs -->
+    <section id="workflow">
+      <div class="sec-kicker">01 / WORKFLOW</div>
+      <h2>一次操作是怎么跑通的</h2>
+
+      <div class="mobile-scroll-hint">← 左右滑动查看流程标尺 →</div>
+      <div class="flow-rail-wrap">
+        <svg class="flow-rail-svg" viewBox="0 0 960 68" fill="none" role="img" aria-label="四步单向执行路径标尺">
+          <line x1="28" y1="26" x2="932" y2="26" stroke="#30353C" stroke-width="1.2"/>
+          <line x1="28" y1="26" x2="932" y2="26" stroke="#7E858F" stroke-width="1" stroke-dasharray="3 6"/>
+          <circle cx="28" cy="26" r="4.5" fill="#ECEEF1"/>
+          <circle cx="330" cy="26" r="4.5" fill="#ECEEF1"/>
+          <circle cx="632" cy="26" r="4.5" fill="#ECEEF1"/>
+          <circle cx="932" cy="26" r="4.5" fill="#6A9985"/>
+          <text x="28" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5">01 FOCUS / LAUNCH</text>
+          <text x="330" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">02 OBSERVE RING</text>
+          <text x="632" y="54" fill="#818791" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="middle">03 UIA3 OR GUARDED ACT</text>
+          <text x="932" y="54" fill="#6A9985" font-family="AGYCode, Consolas, monospace" font-size="11.5" text-anchor="end">04 SETTLE &amp; PURGE</text>
+        </svg>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num">STEP 01</div>
+          <div class="step-title">先直接唤起窗口</div>
+          <p class="step-desc">按进程名、标题关键词或系统 URI 直接把目标软件拉到前台，顺手拍下首帧，不必先截全屏再去任务栏里找图标。</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 02</div>
+          <div class="step-title">按需从内存取帧</div>
+          <p class="step-desc">进入新窗口时取一张清晰的窗口并集图与控件表；留在同一窗口连续操作时，改用纯文本增量控件变化省去重复传图。</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 03</div>
+          <div class="step-title">静默直触或键鼠兜底</div>
+          <p class="step-desc">目标暴露了系统控件接口就直接静默触发；遇到自绘界面则合并 1 到 4 步确定性动作，并在点前核对局部画面未漂移。</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 04</div>
+          <div class="step-title">等画面停稳并清缓存</div>
+          <p class="step-desc">本地检测像素变化停稳后再交回结果；中途有短暂闪现则拼出多帧时间轴，任务收尾时立刻清零内存环形缓存。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- S03: Interactive 4-Layer Router & Approval Console -->
+    <section id="console">
+      <div class="sec-kicker">02 / INTERACTIVE CONSOLE</div>
+      <h2>四层路由与审批试演</h2>
+      <p class="console-lead">点选下方四类常见桌面请求，或切换默认免打扰与严格确认两档策略，查看插件实际命中的执行层、图像载荷与钩子返回。</p>
+
+      <div class="console-shell" id="routerConsole">
+        <div class="console-bar">
+          <div class="scenario-tabs" role="tablist" aria-label="演示场景">
+            <button class="sc-btn active" type="button" data-sc="list" role="tab" aria-selected="true">列举已开窗口</button>
+            <button class="sc-btn" type="button" data-sc="uia" role="tab" aria-selected="false">静默填表提交</button>
+            <button class="sc-btn" type="button" data-sc="wechat" role="tab" aria-selected="false">微信发消息</button>
+            <button class="sc-btn" type="button" data-sc="altf4" role="tab" aria-selected="false">发送 Alt+F4</button>
+          </div>
+          <div class="mode-switch" role="group" aria-label="审批模式切换">
+            <button class="mode-btn active" type="button" data-mode="fast">默认 fast</button>
+            <button class="mode-btn" type="button" data-mode="strict">严格 strict</button>
+          </div>
+        </div>
+
+        <div class="console-body">
+          <div>
+            <div class="layer-ladder" aria-label="四层路由指示">
+              <div class="layer-cell" data-layer="L0"><div class="layer-code">L0</div><div class="layer-name">直达唤窗</div></div>
+              <div class="layer-cell" data-layer="L1"><div class="layer-code">L1</div><div class="layer-name">UIA3 静默</div></div>
+              <div class="layer-cell" data-layer="L2"><div class="layer-code">L2</div><div class="layer-name">环形取帧</div></div>
+              <div class="layer-cell" data-layer="L3"><div class="layer-code">L3</div><div class="layer-name">键鼠护栏</div></div>
+            </div>
+            <div class="console-kv">
+              <div class="kv-row">
+                <div class="kv-k">调用路径</div>
+                <div class="kv-v" id="outTool"></div>
+              </div>
+              <div class="kv-row">
+                <div class="kv-k">视觉载荷</div>
+                <div class="kv-v" id="outPayload"></div>
+              </div>
+              <div class="kv-row">
+                <div class="kv-k">本地护栏</div>
+                <div class="kv-v" id="outGuard"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-code-pane">
+            <div class="decision-line">
+              <span class="dot-status"><span class="dot" id="outDot"></span><span id="outDecisionLabel">ALLOW</span></span>
+              <span id="outModeTag">AGY_CU_REVIEW_MODE=fast</span>
+            </div>
+            <pre class="json-pre" id="outJson"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S04: Core Engine Craft -->
+    <section id="engine">
+      <div class="sec-kicker">03 / ENGINE</div>
+      <h2>本地引擎的主要做法</h2>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-tag">CAPTURE RING BUFFER</div>
+          <h3>内存环形录制与按需取帧</h3>
+          <p>后台对活动显示器做零落盘采集，出图前按主窗口与同进程弹出菜单的并集裁剪，并遮罩异源系统通知横幅。每帧切成 16×16 网格计算单格峰值差分，避免漏掉小图标变色或短暂提示条。</p>
+          <p>内存中维持 4 帧原分辨率热轨与 20 帧事件关键帧，闲置 30 秒自动清空。最近一次观测帧会单独钉住，哪怕隔了几秒依然能做无损局部放大与回溯三连胶片条。</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-tag">COM UIA3 &amp; WINRT OCR</div>
+          <h3>静默控件直触与中文识别</h3>
+          <p>常驻引擎在独立 MTA 线程运行 Windows 原生 COM UIA3，支持按钮触发、输入框赋值、勾选、选页、展开和滚动到位六类静默操作，并过滤密码框与疑似密钥字样。</p>
+          <p>按钮触发内置 400 毫秒非阻塞保护以防模态弹窗卡死，输入框赋值校验失败会自动退回聚焦粘贴。面对自绘界面时，可按需调用系统内置的 WinRT 中英文 OCR 获取文字坐标。</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-tag">GUARD &amp; ISOLATION</div>
+          <h3>OpenSky 护栏与子代理隔离</h3>
+          <p>键鼠执行直接调用 <code>user32.dll</code>，沿用点击前 240×108 局部像素差分验真、中文输入法保护、安全剪贴板备份粘贴，以及人手一碰键鼠立即熔断的抢权检测。</p>
+          <p>超过两步的视觉任务默认交由内嵌精简契约的独立子智能体 <code>desktop-operator</code> 在 <code>flash</code> 档位运行，主对话只接收精炼文字结论，防止截屏在长会话中反复重算。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- S05: Live Contact Sheet Gallery -->
+    <section id="gallery">
+      <div class="sec-kicker">04 / LIVE CAPTURES</div>
+      <h2>真机界面与取帧切片</h2>
+      <div class="gallery-grid">
+        <div class="shot-card wide">
+          <div class="shot-viewport">
+            <img src="./assets/02-replay-strip.jpg" alt="环形缓存抓取 500 毫秒红绿瞬态变化的 replay 胶片条" data-lightbox="环形录制回溯胶片条：仅花一张图额度抓下 520 毫秒内的琥珀瞬态提示与最终定格状态" />
+          </div>
+          <div class="shot-caption">
+            <span>瞬态回溯胶片条：自动拼接动作后 0.06 秒的瞬态提示与 0.82 秒定格画面</span>
+            <span class="shot-idx">FIG 01 · REPLAY</span>
+          </div>
+        </div>
+
+        <div class="shot-card">
+          <div class="shot-viewport">
+            <img src="./assets/04-calculator-uia.jpg" alt="Windows 11 原生计算器的 33 个 UIA3 控件标注帧" data-lightbox="Windows 11 原生计算器：105 毫秒扫描出 33 个可静默触发的 WinUI3 控件并锚定左上角编号" />
+          </div>
+          <div class="shot-caption">
+            <span>Windows 11 计算器：105ms 检出 33 个控件，左上角锚标不遮字</span>
+            <span class="shot-idx">FIG 02 · UIA3</span>
+          </div>
+        </div>
+
+        <div class="shot-card">
+          <div class="shot-viewport">
+            <img src="./assets/03-pinned-crop.jpg" alt="基于钉住历史帧的无损局部高清放大切片" data-lightbox="钉住历史帧的局部无损放大：热轨继续滚动后仍可回头高清放大刚才看过的区域" />
+          </div>
+          <div class="shot-caption">
+            <span>钉帧局部放大：从已钉住的历史原帧无损裁切并叠加局部细标尺</span>
+            <span class="shot-idx">FIG 03 · CROP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S06: Release Package, Setup & Boundaries -->
+    <section id="release">
+      <div class="sec-kicker">05 / INSTALL &amp; BOUNDARIES</div>
+      <h2>安装、发行包与边界</h2>
+
+      <div class="release-grid">
+        <div class="plaque">
+          <div class="plaque-head">
+            <span class="plaque-file">agy-computer-use-v1.0.0-win-x64.zip</span>
+            <span class="plaque-size">11.72 MB · 12,291,933 B</span>
+          </div>
+
+          <div class="hash-bar">
+            <span class="hash-label">SHA256</span>
+            <span class="hash-text" id="shaValue">23B227688DCDA9A8DC27EBE95D7151DA0ABF15F007B0C1F3A42B97B09A1DE68D</span>
+            <button class="copy-btn" type="button" id="copyShaBtn">复制</button>
+          </div>
+
+          <div class="plaque-actions">
+            <a class="btn" href="https://github.com/systemsssx/agy-computer-use/releases/download/v1.0.0/agy-computer-use-v1.0.0-win-x64.zip">直接下载 ZIP</a>
+            <a class="btn btn-ghost" href="https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0" target="_blank" rel="noopener">Release 说明</a>
+          </div>
+
+          <div class="cmd-box">
+            <pre># 解压发行包后一键安装到 Antigravity 插件目录
+.\install.ps1
+
+# 或从源码编译并部署（需 Node.js 22+ 与 .NET 8 SDK）
+npm install &amp;&amp; npm run deploy</pre>
+          </div>
+        </div>
+
+        <div class="bounds-box">
+          <h3>当前边界与运行前提</h3>
+          <ul class="bounds-list">
+            <li><strong>管理员提权窗口（UIPI）</strong>：普通权限下内核会阻断向管理员窗口的输入，引擎会提前嗅探并提示手动接管。</li>
+            <li><strong>安全桌面与防截屏画面</strong>：UAC 确认框、锁屏界面及开启 DRM / <code>WDA_EXCLUDEFROMCAPTURE</code> 保护的窗口无法采集，遇到时立即暂停。</li>
+            <li><strong>自绘界面与实时高频操控</strong>：Qt / Canvas / 游戏类窗口可能无 UIA3 控件树，自动退回视觉微批次；不适用于游戏或逐帧手绘拖拽。</li>
+            <li><strong>运行依赖</strong>：面向 Windows 10 / 11 x64，运行发行包需本机已装 Node.js 22+ 与 .NET 8 Desktop Runtime。</li>
+          </ul>
+          <div class="ack-note">
+            原生键鼠合成、快捷键校验、隐私正则脱敏与点击前局部像素验真思路移植并改写自 <a href="https://github.com/saadkamal/opensky" target="_blank" rel="noopener">saadkamal/opensky</a>（MIT License）。欢迎在 <a href="https://github.com/systemsssx/agy-computer-use/discussions" target="_blank" rel="noopener">Discussions</a> 反馈适配。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AGY Computer Use · v1.0.0 · MIT License</span>
+    <span>
+      <a href="https://github.com/systemsssx/agy-computer-use" target="_blank" rel="noopener">Repository</a> ·
+      <a href="https://github.com/systemsssx/agy-computer-use/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a> ·
+      <a href="https://github.com/systemsssx/agy-computer-use/discussions" target="_blank" rel="noopener">Discussions</a>
+    </span>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <button class="lb-close" type="button" id="lbClose">ESC 关闭</button>
+    <div class="lb-inner">
+      <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+      <div class="lb-cap" id="lbCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SCENARIOS = {
+        list: {
+          layers: ["L0"],
+          tool: 'desktop_launch({ action: "list_windows" })',
+          payload: "0 张截图，仅返回可见窗口纯文本清单（约 120 Token）",
+          guard: "纯只读列举，不触碰焦点与鼠标，直接返回进程与管理员标记",
+          decisions: {
+            fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
+            strict: { decision: "allow", level: "ok", json: { decision: "allow" } }
+          }
+        },
+        uia: {
+          layers: ["L1", "L2"],
+          tool: 'desktop_uia_act({ controlId: "#1", action: "set_value" }) -> invoke("#4")',
+          payload: "首帧看清后，同窗后续仅回传 UIA3 增量 Diff（0 图像 Token）",
+          guard: "核对窗口句柄与控件未遮挡；Invoke 设 400ms 非阻塞防模态卡死",
+          decisions: {
+            fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
+            strict: {
+              decision: "ask",
+              level: "warn",
+              json: { decision: "ask", reason: '即将静默执行 UIA 控件操作: invoke on #4 [目标窗口: Export Workbench]' }
+            }
+          }
+        },
+        wechat: {
+          layers: ["L0", "L2", "L3"],
+          tool: 'desktop_launch(focus, "wechat") -> desktop_act([click, paste, wait, enter])',
+          payload: "1 张窗口图确认聊天对象 + 1 次收尾验证，清缓存随尾步一并完成",
+          guard: "点前校验 240×108 像素补丁未变；安全剪贴板粘贴绕过中文拼音输入法",
+          decisions: {
+            fast: { decision: "allow", level: "ok", json: { decision: "allow" } },
+            strict: {
+              decision: "ask",
+              level: "warn",
+              json: { decision: "ask", reason: "即将执行桌面键鼠操作: click(450,855) -> paste(3 chars) -> wait -> press(enter)" }
+            }
+          }
+        },
+        altf4: {
+          layers: ["L3"],
+          tool: 'desktop_act({ steps: [{ action: "press", text: "Alt+F4" }] })',
+          payload: "命中破坏性快捷键黑名单，在发送按键前由钩子强制拦截",
+          guard: "无视已缓存的始终允许，必须由本人显式确认后才放行并还原焦点",
+          decisions: {
+            fast: {
+              decision: "force_ask",
+              level: "err",
+              json: { decision: "force_ask", reason: "高危破坏性快捷键需强制确认: press(alt+f4)" }
+            },
+            strict: {
+              decision: "force_ask",
+              level: "err",
+              json: { decision: "force_ask", reason: "高危破坏性快捷键需强制确认: press(alt+f4)" }
+            }
+          }
+        }
+      };
+
+      let curSc = "list";
+      let curMode = "fast";
+
+      const scBtns = document.querySelectorAll(".sc-btn");
+      const modeBtns = document.querySelectorAll(".mode-btn");
+      const layerCells = document.querySelectorAll(".layer-cell");
+      const outTool = document.getElementById("outTool");
+      const outPayload = document.getElementById("outPayload");
+      const outGuard = document.getElementById("outGuard");
+      const outDot = document.getElementById("outDot");
+      const outDecisionLabel = document.getElementById("outDecisionLabel");
+      const outModeTag = document.getElementById("outModeTag");
+      const outJson = document.getElementById("outJson");
+
+      function renderConsole() {
+        const s = SCENARIOS[curSc];
+        const d = s.decisions[curMode];
+        layerCells.forEach((el) => {
+          el.classList.toggle("hit", s.layers.includes(el.dataset.layer));
+        });
+        outTool.textContent = s.tool;
+        outPayload.textContent = s.payload;
+        outGuard.textContent = s.guard;
+        outDecisionLabel.textContent = d.decision.toUpperCase();
+        outDot.className = "dot" + (d.level === "warn" ? " warn" : d.level === "err" ? " err" : "");
+        outModeTag.textContent = "AGY_CU_REVIEW_MODE=" + curMode;
+        outJson.textContent = JSON.stringify(d.json, null, 2);
+      }
+
+      scBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          curSc = b.dataset.sc;
+          scBtns.forEach((x) => {
+            const active = x === b;
+            x.classList.toggle("active", active);
+            x.setAttribute("aria-selected", String(active));
+          });
+          renderConsole();
+        });
+      });
+
+      modeBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          curMode = b.dataset.mode;
+          modeBtns.forEach((x) => x.classList.toggle("active", x === b));
+          renderConsole();
+        });
+      });
+
+      renderConsole();
+
+      // Copy SHA256
+      const copyBtn = document.getElementById("copyShaBtn");
+      const shaText = document.getElementById("shaValue").textContent.trim();
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(shaText);
+          copyBtn.textContent = "已复制";
+          setTimeout(() => { copyBtn.textContent = "复制"; }, 1600);
+        } catch {
+          copyBtn.textContent = "请手动复制";
+        }
+      });
+
+      // Lightbox
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbCap = document.getElementById("lbCap");
+      const lbClose = document.getElementById("lbClose");
+
+      document.querySelectorAll("img[data-lightbox]").forEach((img) => {
+        img.addEventListener("click", () => {
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lbCap.textContent = img.dataset.lightbox || img.alt;
+          lb.classList.add("open");
+        });
+      });
+
+      function closeLb() { lb.classList.remove("open"); }
+      lbClose.addEventListener("click", closeLb);
+      lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+    })();
+  </script>
+</body>
+</html>

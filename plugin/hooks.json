@@ -1,0 +1,16 @@
+{
+  "computer-use-safety-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_computer-use_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/gate.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

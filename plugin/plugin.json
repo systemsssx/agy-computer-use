@@ -1,0 +1,12 @@
+{
+  "name": "computer-use",
+  "displayName": "Windows Computer Use",
+  "version": "1.0.0",
+  "description": "Low-cost, high-accuracy Windows desktop automation for Antigravity: rolling memory capture ring buffer with keyframe replay, COM UIA3 silent control patterns, WinRT Chinese/English OCR, and OpenSky's safety guard.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "观察当前 Windows 活动窗口的控件树与画面",
+    "用桌面操作代理打开记事本并静默写入一段测试内容",
+    "打开 Windows 显示设置页面并检查当前缩放状态"
+  ]
+}
